@@ -1,5 +1,7 @@
 # OTA Inverting Amplifier — Vo/Vi Explorer
 
+**▶ Open the tool:** [`index.html`](index.html) · **Live:** https://borenw.github.io/ota-inverting-amp-explorer/
+
 <p align="center">
   <img src="Ch.%20Miller%20Compensation.png" alt="Miller compensation — pole splitting via the compensation capacitor across the OTA gain stage" width="900">
 </p>
