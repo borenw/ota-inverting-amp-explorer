@@ -1,5 +1,11 @@
 # OTA Inverting Amplifier — Vo/Vi Explorer
 
+<p align="center">
+  <img src="Ch.%20Miller%20Compensation.png" alt="Miller compensation — pole splitting via the compensation capacitor across the OTA gain stage" width="900">
+</p>
+
+> **Miller compensation** — the feedback capacitor splits the poles; the transconductance-fed zero it creates is the same **LHP → ∞ → RHP** zero this tool explores.
+
 An interactive, single-file explorer for an **operational-transconductance-amplifier (OTA)** inverting stage. It plots the closed-loop gain $|V_o/V_i|$ against $1/R_{sw}$, $1/R_i$, or the transconductance $g$, and shows how a **feedback zero migrates from the left-half-plane, through infinity, into the right-half-plane** (the transmission null / notch) as $g\,R_f$ crosses $1$.
 
 <p align="center">
