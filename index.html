@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vo/Vi vs 1/Rsw — Inverting Amp (Rev 4)</title>
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<style>
+  :root{ --blue:#0052cc; --blueDark:#172b4d; --blueLite:#deebff; --ink:#172b4d; --grey:#f4f5f7; --line:#dfe1e6;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;}
+  .banner{background:var(--blue);color:#fff;padding:18px 28px;}
+  .banner h1{margin:0;font-size:20px;font-weight:600;}
+  .banner .sub{opacity:.9;font-size:13px;margin-top:4px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 28px 60px;}
+  .index{background:var(--grey);border:1px solid var(--line);border-radius:6px;padding:14px 20px;margin-bottom:24px;}
+  .index h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#5e6c84;}
+  .index ul{margin:0;padding-left:20px;}
+  .index a{color:var(--blue);text-decoration:none;}
+  .index a:hover{text-decoration:underline;}
+  h2.sec{background:var(--blueLite);color:var(--blueDark);border-left:4px solid var(--blue);padding:8px 14px;font-size:16px;margin:30px 0 16px;border-radius:0 4px 4px 0;}
+  .grid{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start;}
+  .card{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:#fff;}
+  .ctrl{margin-bottom:18px;}
+  .ctrl label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;}
+  .ctrl input[type=range]{width:100%;accent-color:var(--blue);}
+  .valbox{display:flex;gap:8px;align-items:center;margin-top:6px;}
+  .valbox input[type=number]{width:90px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font-size:13px;}
+  .valbox span{font-size:12px;color:#5e6c84;}
+  button.reset{background:var(--blue);color:#fff;border:none;padding:8px 14px;border-radius:4px;font-size:13px;cursor:pointer;}
+  button.reset:hover{background:#003d99;}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;}
+  th{background:var(--blueLite);color:var(--blueDark);}
+  .legdot{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+  .formula{background:var(--grey);border:1px solid var(--line);border-radius:6px;padding:6px 18px;margin:14px 0;overflow-x:auto;}
+  .note{font-size:12.5px;color:#5e6c84;}
+  code{background:#f4f5f7;padding:1px 5px;border-radius:3px;font-size:12.5px;}
+</style>
+</head>
+<body>
+<div class="banner">
+  <h1>OTA Inverting Amp (transconductance g) — Vo/Vi versus 1/R<sub>sw</sub></h1>
+  <div class="sub">g = transconductance (A/V). Sweep 1/R<sub>sw</sub>, 1/R<sub>i</sub>, or g. 3 curves: g→∞, g=1/Rz, g&lt;1/Rz · dB · wide x-range · zoom/pan &nbsp;•&nbsp; Rev 11 &nbsp;•&nbsp; 🏛️ Circuit Architect</div>
+</div>
+
+<div class="wrap">
+
+  <div class="index">
+    <h3>📑 Index</h3>
+    <ul>
+      <li><a href="#circuit">1. Circuit &amp; transfer function</a></li>
+      <li><a href="#curves">2. Critical conditions (g→∞, g=1/Rz, g&lt;1/Rz)</a></li>
+      <li><a href="#plot">3. Interactive plot — Vo/Vi vs 1/R<sub>sw</sub></a>
+        <ul><li><a href="#plot">3a. R<sub>z</sub> slider (R<sub>i</sub> = 100·R<sub>z</sub> locked)</a></li></ul>
+      </li>
+      <li><a href="#insight">4. Key insight (transmission null at g·Rf = 1)</a></li>
+    </ul>
+  </div>
+
+  <h2 class="sec" id="circuit">1. Circuit &amp; Transfer Function (OTA model)</h2>
+  <p>Here <b>g is a transconductance</b> (units A/V), so the amplifier output is a <b>current</b>, not a voltage:
+     the OTA injects $I_{out}=g\,(V_+-V_-)=-g\,V_x$ into node V<sub>o</sub>. Input <code>Ri</code> runs from V<sub>i</sub>
+     to the summing node V<sub>x</sub> (– input); feedback <code>Rz + Rsw</code> runs from V<sub>o</sub> back to V<sub>x</sub>;
+     R<sub>sw</sub> is the swept variable resistor. Let $R_f = R_z + R_{sw}$.</p>
+  <p class="note">KCL at V<sub>o</sub>: $-gV_x=(V_o-V_x)/R_f\Rightarrow V_o=V_x(1-gR_f)$. &nbsp;KCL at V<sub>x</sub>: $V_i=V_x(1+gR_i)$. Dividing:</p>
+  <div class="formula">
+  $$\frac{V_o}{V_i}=\frac{1-g\,(R_z+R_{sw})}{1+g\,R_i}$$
+  </div>
+  <p class="note">Every product $g R$ = (A/V)(Ω) is dimensionless, so $V_o/V_i$ is unitless. ✔ &nbsp;Ideal limit $g\to\infty$: $V_o/V_i\to -(R_z+R_{sw})/R_i$. &nbsp;<b>Transmission null</b> when $g R_f = 1$ (numerator → 0).</p>
+
+  <h2 class="sec" id="curves">2. Critical Conditions</h2>
+  <p>Three regimes of the transconductance g define the three color-coded curves in the plot below. What
+     distinguishes them is <b>where the transmission null</b> ($gR_f=1$) sits relative to the swept resistor.</p>
+  <table>
+    <tr><th>Curve</th><th>Condition</th><th>Vo/Vi</th><th>Null location ($gR_f=1$)</th></tr>
+    <tr>
+      <td><span class="legdot" style="background:#172b4d"></span><b>Ideal</b></td>
+      <td>$g \to \infty$</td>
+      <td>$\displaystyle -\frac{R_z+R_{sw}}{R_i}$</td>
+      <td>no null (max gain)</td>
+    </tr>
+    <tr>
+      <td><span class="legdot" style="background:#0052cc"></span><b>Critical</b></td>
+      <td>$g = 1/R_z$</td>
+      <td>$\displaystyle -\frac{R_{sw}}{R_i+R_z}$</td>
+      <td>null at $R_{sw}=0$ (edge)</td>
+    </tr>
+    <tr>
+      <td><span class="legdot" style="background:#de350b"></span><b>Under</b></td>
+      <td>$g &lt; 1/R_z$</td>
+      <td>$\displaystyle \frac{1-g(R_z+R_{sw})}{1+g\,R_i}$</td>
+      <td>null at $R_{sw}=\tfrac1g-R_z>0$ (inside sweep)</td>
+    </tr>
+  </table>
+  <p class="note">As g drops below $1/R_z$ the null $R_f=1/g$ moves out to a <b>positive</b> $R_{sw}=\tfrac1g-R_z$, so the
+     dip migrates into the visible range (watch the red curve). At exactly $g=1/R_z$ the null sits at $R_{sw}=0$ (the
+     right edge), and for $g\to\infty$ there is no null at all. The red curve's g is set by the <b>g slider</b>; the blue
+     curve is locked to $g=1/R_z$. In the plot you can sweep $x=1/R_{sw}$, $x=1/R_i$, or $x=g$.</p>
+
+  <h2 class="sec" id="plot">3. Interactive Plot</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="ctrl" style="background:var(--blueLite);border-radius:4px;padding:8px 10px;">
+        <label style="font-weight:600;margin-bottom:4px;">Sweep variable (x-axis)</label>
+        <div style="display:flex;gap:16px;font-size:13px;font-weight:600;">
+          <label style="display:inline;font-weight:600;"><input type="radio" name="sweep" id="swRsw" checked style="accent-color:var(--blue);margin-right:5px;">1/R<sub>sw</sub></label>
+          <label style="display:inline;font-weight:600;"><input type="radio" name="sweep" id="swRi" style="accent-color:var(--blue);margin-right:5px;">1/R<sub>i</sub></label>
+          <label style="display:inline;font-weight:600;"><input type="radio" name="sweep" id="swG" style="accent-color:var(--blue);margin-right:5px;">g</label>
+        </div>
+      </div>
+      <div class="ctrl" id="GCtrl" style="background:#fff4e6;border:1px solid #ffd8a8;border-radius:4px;padding:8px 10px;">
+        <label style="font-weight:600;">g (transconductance, <span style="color:#de350b;">red curve</span>) <span id="GLab">1.00 mA/V</span></label>
+        <input type="range" id="G" min="0.05" max="20" step="0.05" value="1">
+        <div class="valbox"><input type="number" id="GNum" value="1" step="0.05" min="0.05" max="20"><span>mA/V &nbsp;(&lt; 1/Rz → null in view)</span></div>
+      </div>
+      <div class="ctrl">
+        <label>R<sub>z</sub> <span id="RzLab">0.50 kΩ</span></label>
+        <input type="range" id="Rz" min="0.05" max="3" step="0.05" value="0.5">
+        <div class="valbox"><input type="number" id="RzNum" value="0.5" step="0.05" min="0.05" max="3"><span>kΩ &nbsp;(ref 1/Rz = <b id="invRz">2.00</b>)</span></div>
+      </div>
+      <div class="ctrl" id="RiCtrl">
+        <label>R<sub>i</sub> (fixed) <span id="RiLab">1.00 kΩ</span></label>
+        <input type="range" id="Ri" min="0" max="100" step="0.5" value="1">
+        <div class="valbox"><input type="number" id="RiNum" value="1" step="0.5" min="0" max="100"><span>kΩ</span></div>
+      </div>
+      <div class="ctrl" id="RswCtrl" style="display:none;">
+        <label>R<sub>sw</sub> (fixed) <span id="RswLab">0.00 kΩ</span></label>
+        <input type="range" id="Rsw" min="0" max="100" step="0.5" value="0">
+        <div class="valbox"><input type="number" id="RswNum" value="0" step="0.5" min="0" max="100"><span>kΩ</span></div>
+      </div>
+      <div class="ctrl">
+        <label>x-axis max <span id="xLab">10</span></label>
+        <input type="range" id="xmax" min="1" max="1000" step="1" value="10">
+      </div>
+      <div class="ctrl" style="margin-bottom:12px;display:flex;gap:18px;flex-wrap:wrap;">
+        <label style="font-weight:600;"><input type="checkbox" id="logScale" checked style="accent-color:var(--blue);margin-right:6px;">Log axes</label>
+        <label style="font-weight:600;"><input type="checkbox" id="dbScale" style="accent-color:var(--blue);margin-right:6px;">Y in dB</label>
+      </div>
+      <button class="reset" id="reset">↺ Reset</button>
+      <table style="margin-top:16px;">
+        <tr><th>Asymptote / point</th><th>Value</th></tr>
+        <tr><td id="l1">Ideal @ x→0</td><td id="a1">+∞</td></tr>
+        <tr><td id="l2">Finite @ x→0</td><td id="a2">+∞</td></tr>
+        <tr><td id="l3">Ideal @ x→∞</td><td id="a3">Rz/Ri</td></tr>
+        <tr><td id="l4">Finite @ x→∞</td><td id="a4">0 (null)</td></tr>
+      </table>
+    </div>
+    <div class="card" style="padding:8px;">
+      <canvas id="chart" style="width:100%;height:460px;display:block;cursor:grab;"></canvas>
+      <div class="note" style="text-align:center;margin-top:4px;">🔍 <b>Ctrl</b> + scroll to zoom (at cursor) &nbsp;·&nbsp; <b>drag</b> to pan (left-drag on trackpad, or middle-mouse) &nbsp;·&nbsp; double-click to reset zoom</div>
+    </div>
+  </div>
+
+  <h2 class="sec" id="insight">4. Key Insight</h2>
+  <p>Because <b>g is a transconductance</b>, the corrected transfer function is
+     <b>|Vo/Vi| = |1 − g(R<sub>z</sub>+R<sub>sw</sub>)| / (1 + g·R<sub>i</sub>)</b>, which is properly unitless.
+     The <b>ideal</b> curve <b>(R<sub>z</sub>+R<sub>sw</sub>)/R<sub>i</sub></b> grows without bound as R<sub>sw</sub> rises (1/R<sub>sw</sub>→0)
+     and flattens to <b>R<sub>z</sub>/R<sub>i</sub> ≈ 0.01</b> as R<sub>sw</sub>→0. The <b>finite</b> curve collapses to the clean
+     <b>R<sub>sw</sub>/(R<sub>i</sub>+R<sub>z</sub>)</b> — a straight slope −1 line on log–log — that plunges to a
+     <b>transmission null (Vo/Vi = 0)</b> at R<sub>sw</sub> = 0, i.e. wherever <b>g·R<sub>f</sub> = 1</b>. There is
+     <b>no saturation ceiling</b> here; the "saturation at 1/Rz" from earlier revisions was an artifact of the wrong
+     voltage-gain model. At large R<sub>sw</sub> the two curves run nearly parallel (both ∝ R<sub>sw</sub>), separated only
+     by the factor (R<sub>i</sub>+R<sub>z</sub>)/R<sub>i</sub> = 1 + R<sub>z</sub>/R<sub>i</sub>.</p>
+  <p class="note"><b>Sweeping 1/R<sub>i</sub> instead</b> (with R<sub>sw</sub> fixed): the ideal curve is (R<sub>z</sub>+R<sub>sw</sub>)/R<sub>i</sub>,
+     rising as R<sub>i</sub>→0, while the finite curve is R<sub>sw</sub>/(R<sub>i</sub>+R<sub>z</sub>). With the default R<sub>sw</sub> = 0 the
+     finite output is <b>identically 0 for every R<sub>i</sub></b> — the whole R<sub>i</sub> axis sits on the transmission null,
+     because g·R<sub>f</sub> = g·R<sub>z</sub> = 1 regardless of R<sub>i</sub>. Note: when R<sub>i</sub> = 0 the <b>ideal</b> gain diverges
+     (input shorted to the virtual-ground node), so it clips at the top of the chart.</p>
+  <p class="note"><b>Sweeping g</b> (with R<sub>i</sub>, R<sub>sw</sub> fixed): the actual curve
+     |Vo/Vi|(g) = |1 − g·R<sub>f</sub>| / (1 + g·R<sub>i</sub>) starts at <b>1</b> for g→0, plunges to the
+     <b>transmission null at g = 1/R<sub>f</sub></b> (red marker), then climbs and approaches the ideal flat line
+     <b>R<sub>f</sub>/R<sub>i</sub></b> (the g→∞ limit) from below. The grey marker shows the reference g = 1/R<sub>z</sub>;
+     when R<sub>sw</sub> = 0 the null and that marker coincide (R<sub>f</sub> = R<sub>z</sub>).</p>
+
+</div>
+
+<script>
+const els = id => document.getElementById(id);
+const Rz = els('Rz'), Ri = els('Ri'), Rsw = els('Rsw'), G = els('G'), xmax = els('xmax');
+const RzNum = els('RzNum'), RiNum = els('RiNum'), RswNum = els('RswNum'), GNum = els('GNum');
+const CAP = 1e6;
+const sweepVar = () => els('swG').checked ? 'g' : (els('swRi').checked ? 'Ri' : 'Rsw');
+
+function calc(){
+  const rz = +Rz.value, riF = +Ri.value, rswF = +Rsw.value, gVal = +G.value, xm = +xmax.value;
+  const gRef = 1/rz;                  // reference g = 1/Rz
+  const sv = sweepVar();
+  els('RzLab').textContent = rz.toFixed(2)+' kΩ';
+  els('RiLab').textContent = riF.toFixed(2)+' kΩ';
+  els('RswLab').textContent = rswF.toFixed(2)+' kΩ';
+  els('GLab').textContent = gVal.toFixed(2)+' mA/V';
+  els('invRz').textContent = gRef.toFixed(2);
+  els('xLab').textContent = xm.toFixed(0);
+  RzNum.value = rz; RiNum.value = riF; RswNum.value = rswF; GNum.value = gVal;
+  // hide only the slider that IS being swept; g-sweep keeps Ri & Rsw both fixed
+  els('RiCtrl').style.display  = (sv==='Ri')  ? 'none' : '';
+  els('RswCtrl').style.display = (sv==='Rsw') ? 'none' : '';
+  els('GCtrl').style.display   = (sv==='g')   ? 'none' : '';
+
+  const N=700, xs=[], yIdeal=[], yFin=[], yG1=[];
+  const has3 = sv!=='g';            // 3 curves for Rsw/Ri sweeps; g-sweep keeps 2
+  const x0def = xm/8e4;              // default low end (~100× extended)
+  // generate data across the *visible* window so curves never vanish when zoomed/panned out
+  let dLo = x0def, dHi = xm;
+  if(view){ dLo=Math.min(dLo,view.xMin); dHi=Math.max(dHi,view.xMax); }
+  dLo=Math.max(dLo,1e-12);
+  const lo=Math.log10(dLo), hi=Math.log10(dHi);
+  const Rf0 = rz + rswF;             // fixed feedback R when sweeping g
+  for(let i=0;i<=N;i++){
+    const x = Math.pow(10, lo + (hi-lo)*i/N);   // log-spaced sampling across the visible range
+    let ri, rsw, g;
+    if(sv==='Rsw'){ rsw = 1/x; ri = riF; g = gVal; }
+    else if(sv==='Ri'){ ri = 1/x; rsw = rswF; g = gVal; }
+    else { g = x; ri = riF; rsw = rswF; }   // sweep g
+    const Rf = rz + rsw;
+    const id = ri>1e-9 ? (rz+rsw)/ri : CAP;         // ideal (g→∞): |-(Rz+Rsw)/Ri|
+    const fn = Math.abs((1-g*Rf)/(1+g*ri));         // exact OTA at swept/slider g
+    yIdeal.push(Math.min(id,CAP));
+    yFin.push(fn);
+    yG1.push(has3 ? Math.abs((1-gRef*Rf)/(1+gRef*ri)) : NaN);  // g = 1/Rz curve
+    xs.push(x);
+  }
+
+  // asymptote table (endpoints + row labels depend on sweep variable)
+  const num = v => (isFinite(v)? (v>=1?v.toFixed(3):v.toFixed(4)) : '+∞');
+  const setRow=(i,l,a)=>{els('l'+i).textContent=l; els('a'+i).textContent=a;};
+  if(sv==='Rsw'){
+    const a4v = Math.abs((1-gVal*rz)/(1+gVal*riF));   // actual at Rsw→0
+    const rswNull = 1/gVal - rz;                       // null Rsw (if >0)
+    setRow(1,'Ideal @ x→0 (Rsw→∞)','+∞');
+    setRow(2,'Actual @ x→0 (Rsw→∞)','+∞');
+    setRow(3,'Ideal @ x→∞ (Rsw→0)', riF>1e-9 ? num(rz/riF)+'  (Rz/Ri)' : '+∞ (Ri=0)');
+    setRow(4, rswNull>1e-9 ? 'Null at Rsw = 1/g−Rz' : 'Actual @ x→∞ (Rsw→0)',
+             rswNull>1e-9 ? num(rswNull)+'  kΩ' : num(a4v));
+  } else if(sv==='Ri'){
+    const a4v = Math.abs(1-gVal*(rz+rswF));            // actual at Ri→0
+    setRow(1,'Ideal @ x→0 (Ri→∞)','0');
+    setRow(2,'Actual @ x→0 (Ri→∞)','0');
+    setRow(3,'Ideal @ x→∞ (Ri→0)', (rz+rswF)>1e-9 ? '+∞  (Ri→0)' : '0');
+    setRow(4,'Actual @ x→∞ (Ri→0)', num(a4v));
+  } else { // g
+    setRow(1,'Actual @ g→0','1');
+    setRow(2,'Null at g = 1/Rf', num(1/Rf0)+'  mA/V');
+    setRow(3,'Actual @ g→∞ (ideal)', riF>1e-9 ? num(Rf0/riF)+'  (Rf/Ri)' : '+∞ (Ri=0)');
+    setRow(4,'Marker g = 1/Rz', num(gRef)+'  mA/V');
+  }
+  return {xs,yIdeal,yFin,yG1,has3,g:gRef,gVal,sv,riF,rswF,rz,Rf0,xm,x0def};
+}
+
+const cv = els('chart');
+let view = null, geom = null, panStart = null, panning = false;
+function niceTicks(min, max, count){
+  const span = max-min || max || 1;
+  const raw = span/count;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw/mag;
+  const step = mag * (norm<1.5?1:norm<3?2:norm<7?5:10);
+  const ticks=[]; const start=Math.ceil(min/step)*step;
+  for(let v=start; v<=max+1e-9; v+=step) ticks.push(v);
+  return ticks;
+}
+function decadeTicks(min,max){
+  const e0=Math.floor(Math.log10(min)), e1=Math.ceil(Math.log10(max)), decades=e1-e0;
+  const t=[];
+  if(decades<=8){                       // dense: 1,2,5 per decade
+    for(let e=e0;e<=e1;e++) for(const m of [1,2,5]){ const v=m*Math.pow(10,e); if(v>=min*0.999&&v<=max*1.001) t.push(v); }
+  } else {                              // wide range: thinned decade majors only
+    const stepE=Math.ceil(decades/12);
+    for(let e=Math.ceil(e0/stepE)*stepE;e<=e1;e+=stepE){ const v=Math.pow(10,e); if(v>=min*0.999&&v<=max*1.001) t.push(v); }
+  }
+  return t;
+}
+function fmt(v){
+  if(v===0) return '0';
+  if(v>=1e4) return v.toExponential(0);
+  if(v>=100) return v.toFixed(0);
+  if(v>=1) return v.toFixed(v%1?1:0);
+  if(v>=0.01) return v.toFixed(2);
+  if(v>=0.001) return v.toFixed(3);
+  return v.toExponential(0).replace('e','e');
+}
+
+function draw(){
+  const d = calc();
+  const xLog = els('logScale').checked;
+  const dB   = els('dbScale').checked;
+  const yLog = dB ? true : xLog;     // dB axis is linear-in-dB = log in |H|
+  const ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio||1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  const M = {l:64,r:20,t:40,b:50};
+  const pw = W-M.l-M.r, ph = H-M.t-M.b;
+  const xmaxv = d.xm, x0 = d.x0def;   // default axis extent (from the x-max slider)
+  // robust data extent: ignore capped/zero/non-finite
+  const vals=[];
+  for(const v of d.yIdeal) if(isFinite(v)&&v>0&&v<CAP) vals.push(v);
+  for(const v of d.yFin)   if(isFinite(v)&&v>0)         vals.push(v);
+  if(d.has3) for(const v of d.yG1) if(isFinite(v)&&v>0) vals.push(v);
+  const dataMax = vals.length ? Math.max.apply(null,vals) : 1;
+  const dataMin = vals.length ? Math.min.apply(null,vals) : 0.001;
+  const finiteAllZero = Math.max.apply(null,d.yFin) < 1e-9;
+  const idealCapped = d.yIdeal.some(v=>v>=CAP);
+
+  let xMin,xMax,yMin,yMax;
+  xMin = xLog ? x0 : 0; xMax = xmaxv;
+  if(dB){
+    const dMaxDB=20*Math.log10(dataMax), dMinDB=20*Math.log10(dataMin);
+    let yMaxDB=Math.ceil(dMaxDB/20)*20, yMinDB=Math.max(Math.floor(dMinDB/20)*20,-80);
+    if(yMaxDB<=yMinDB) yMaxDB=yMinDB+20;
+    yMin=Math.pow(10,yMinDB/20); yMax=Math.pow(10,yMaxDB/20);
+  } else if(yLog){
+    yMin = Math.pow(10, Math.floor(Math.log10(dataMin)));
+    yMax = Math.pow(10, Math.ceil(Math.log10(dataMax)));
+  } else { yMin = 0; yMax = dataMax*1.15 || 1; }
+  // zoom/pan override (data units)
+  if(view){ xMin=view.xMin; xMax=view.xMax; yMin=view.yMin; yMax=view.yMax; }
+  const lx0=Math.log10(xMin), lx1=Math.log10(xMax), ly0=Math.log10(Math.max(yMin,1e-300)), ly1=Math.log10(yMax);
+  const X = v => xLog ? M.l + (Math.log10(Math.max(v,1e-300))-lx0)/(lx1-lx0)*pw
+                      : M.l + ((v-xMin)/(xMax-xMin))*pw;
+  const Y = v => yLog ? M.t+ph - (Math.log10(Math.max(v,1e-300))-ly0)/(ly1-ly0)*ph
+                      : M.t+ph - ((v-yMin)/(yMax-yMin))*ph;
+  const toDB = v => 20*Math.log10(Math.max(v,1e-300));
+  // expose geometry for zoom/pan handlers
+  geom = {M,pw,ph,xLog,yLog,xMin,xMax,yMin,yMax};
+
+  // title
+  const isG = d.sv==='g';
+  const swName = d.sv==='Ri' ? 'Ri' : d.sv==='g' ? 'g' : 'Rsw';
+  const plotX = isG ? 'g' : '1/'+swName;
+  const yName = dB ? '|Vo/Vi| [dB]' : '|Vo/Vi|';
+  ctx.fillStyle='#172b4d'; ctx.font='600 15px -apple-system,Segoe UI,Arial';
+  ctx.textAlign='center';
+  ctx.fillText(yName+'  vs  '+plotX, M.l+pw/2, 22);
+
+  // gridlines + ticks
+  ctx.strokeStyle='#ebecf0'; ctx.fillStyle='#5e6c84'; ctx.font='11px Arial'; ctx.lineWidth=1;
+  const xt = xLog ? decadeTicks(xMin,xMax) : niceTicks(xMin,xMax,6);
+  xt.forEach(t=>{ const px=X(t);
+    ctx.beginPath(); ctx.moveTo(px,M.t); ctx.lineTo(px,M.t+ph); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillText(fmt(t), px, M.t+ph+16);
+  });
+  ctx.textAlign='right';
+  if(dB){
+    const yMaxDB=20*Math.log10(yMax), yMinDB=20*Math.log10(yMin), rng=yMaxDB-yMinDB;
+    const step = rng>220?40 : rng>90?20 : rng>36?10 : rng>14?5 : 2;   // 20 dB primary grid
+    for(let db=Math.ceil(yMinDB/step)*step; db<=yMaxDB+1e-9; db+=step){
+      const py=Y(Math.pow(10,db/20));
+      ctx.beginPath(); ctx.moveTo(M.l,py); ctx.lineTo(M.l+pw,py); ctx.stroke();
+      ctx.fillText(db.toFixed(0), M.l-8, py+4);
+    }
+  } else {
+    const yt = yLog ? decadeTicks(yMin,yMax) : niceTicks(yMin,yMax,6);
+    yt.forEach(t=>{ const py=Y(t);
+      ctx.beginPath(); ctx.moveTo(M.l,py); ctx.lineTo(M.l+pw,py); ctx.stroke();
+      ctx.fillText(fmt(t), M.l-8, py+4);
+    });
+  }
+
+  // axis frame
+  ctx.strokeStyle='#c1c7d0'; ctx.lineWidth=1.2;
+  ctx.strokeRect(M.l,M.t,pw,ph);
+
+  // axis labels
+  ctx.fillStyle='#172b4d'; ctx.font='12px Arial';
+  ctx.textAlign='center'; ctx.fillText(isG ? 'g   (mA/V)' : '1 / '+swName+'   (1/kΩ)', M.l+pw/2, H-10);
+  ctx.save(); ctx.translate(16,M.t+ph/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText(dB ? '|Vo / Vi|  (dB)' : '|Vo / Vi|',0,0); ctx.restore();
+
+  // vertical markers
+  const drawV = (xv,color,txt,dy)=>{ if(!isFinite(xv)||xv<xMin||xv>xMax) return;
+    const px=X(xv);
+    ctx.strokeStyle=color; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(px,M.t); ctx.lineTo(px,M.t+ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=color; ctx.font='11px Arial'; ctx.textAlign='left';
+    ctx.fillText(txt, px+4, M.t+dy);
+  };
+  if(isG){
+    drawV(1/d.Rf0,'#de350b','null g=1/Rf='+(1/d.Rf0).toFixed(2), ph-8);   // null at g=1/Rf
+    drawV(d.g,'#7a869a','g=1/Rz='+d.g.toFixed(2), 34);                    // reference g=1/Rz
+  } else if(d.sv==='Rsw'){
+    const rswNull = 1/d.gVal - d.rz;                 // finite null: g·Rf=1 → Rsw=1/g−Rz
+    if(rswNull>1e-9) drawV(1/rswNull,'#de350b','null Rsw='+rswNull.toFixed(2)+' (g·Rf=1)', ph-8);
+  }
+
+  // reference: ideal flat asymptote Rz/Ri (only when sweeping Rsw with Ri>0)
+  if(d.sv==='Rsw' && d.riF>1e-9){
+    const flat = d.rz/d.riF;
+    if(flat>=yMin && flat<=yMax){
+      ctx.strokeStyle='#7a869a'; ctx.lineWidth=1; ctx.setLineDash([2,3]);
+      ctx.beginPath(); ctx.moveTo(M.l,Y(flat)); ctx.lineTo(M.l+pw,Y(flat)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#7a869a'; ctx.font='11px Arial'; ctx.textAlign='left';
+      ctx.fillText('ideal → Rz/Ri = '+flat.toFixed(4)+' (Rsw→0)', M.l+6, Y(flat)-5);
+    }
+  }
+  // notes for degenerate cases
+  ctx.font='11px Arial'; ctx.textAlign='left';
+  if(idealCapped){ ctx.fillStyle='#172b4d'; ctx.fillText('ideal → ∞ (Ri = 0, clipped at top)', M.l+6, M.t+34); }
+  if(finiteAllZero){ ctx.fillStyle='#de350b'; ctx.fillText('finite ≡ 0 (null: g·Rf = 1 for all '+swName+')', M.l+6, M.t+ph-8); }
+
+  // clip to plot area then draw curves
+  ctx.save(); ctx.beginPath(); ctx.rect(M.l,M.t,pw,ph); ctx.clip();
+  function curve(ys,color,dash){
+    ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.setLineDash(dash);
+    ctx.beginPath();
+    for(let i=0;i<d.xs.length;i++){ const px=X(d.xs[i]), py=Y(ys[i]);
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  curve(d.yIdeal,'#172b4d',[]);              // g→∞  ideal   : solid black
+  if(d.has3) curve(d.yG1,'#0052cc',[]);      // g=1/Rz critical: solid blue
+  curve(d.yFin,'#de350b',[7,5]);             // g (slider, <1/Rz): dashed red
+  ctx.restore();
+
+  // legend
+  ctx.font='12px Arial'; ctx.textAlign='left';
+  const legItem=(x,color,dash,txt)=>{
+    ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(M.l+x,M.t+14); ctx.lineTo(M.l+x+24,M.t+14); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=color; ctx.fillText(txt, M.l+x+30, M.t+18);
+    return M.l+x+30 + ctx.measureText(txt).width + 18 - M.l;   // next x offset
+  };
+  if(isG){
+    let nx=legItem(10,'#172b4d',[],'g → ∞ (ideal, flat)');
+    legItem(nx,'#de350b',[7,5],'Vo/Vi(g) actual');
+  } else {
+    let nx=legItem(10,'#172b4d',[],'g → ∞ (ideal)');
+    nx=legItem(nx,'#0052cc',[],'g = 1/Rz ('+d.g.toFixed(2)+')');
+    legItem(nx,'#de350b',[7,5],'g = '+d.gVal.toFixed(2)+(d.gVal<d.g?' (< 1/Rz)':''));
+  }
+}
+
+[Rz,Ri,Rsw,G,xmax].forEach(e=>e.addEventListener('input',draw));
+// changing the swept variable or scale resets any zoom (axes meaning changes)
+[els('logScale'),els('dbScale'),els('swRsw'),els('swRi'),els('swG')].forEach(e=>e.addEventListener('change',()=>{view=null;draw();}));
+RzNum.addEventListener('input',()=>{Rz.value=RzNum.value;draw();});
+RiNum.addEventListener('input',()=>{Ri.value=RiNum.value;draw();});
+RswNum.addEventListener('input',()=>{Rsw.value=RswNum.value;draw();});
+GNum.addEventListener('input',()=>{G.value=GNum.value;draw();});
+els('reset').addEventListener('click',()=>{Rz.value=0.5;Ri.value=1;Rsw.value=0;G.value=1;xmax.value=10;els('swRsw').checked=true;els('logScale').checked=true;els('dbScale').checked=false;view=null;draw();});
+window.addEventListener('resize',draw);
+window.addEventListener('load',draw);
+
+// ---- zoom (Ctrl+scroll) & pan (middle-mouse drag) ----
+function curRange(){ // effective range = view or last auto geom
+  return view ? view : (geom ? {xMin:geom.xMin,xMax:geom.xMax,yMin:geom.yMin,yMax:geom.yMax} : null);
+}
+cv.addEventListener('wheel', e=>{
+  if(!e.ctrlKey || !geom) return;
+  e.preventDefault();
+  const g=geom, r=cv.getBoundingClientRect();
+  const fx=Math.min(1,Math.max(0,((e.clientX-r.left)-g.M.l)/g.pw));
+  const fy=Math.min(1,Math.max(0,((e.clientY-r.top)-g.M.t)/g.ph)); // 0 top … 1 bottom
+  const f = e.deltaY<0 ? 0.85 : 1/0.85;
+  const cr=curRange();
+  // zoom one axis about a fraction (frac measured from that axis's min end)
+  const zoom=(mn,mx,frac,isLog)=>{
+    if(isLog){ const a=Math.log10(mn), b=Math.log10(mx), c=a+frac*(b-a), s=(b-a)*f;
+      return [10**(c-frac*s), 10**(c-frac*s+s)]; }
+    const c=mn+frac*(mx-mn), s=(mx-mn)*f; return [c-frac*s, c-frac*s+s];
+  };
+  const [nxMin,nxMax]=zoom(cr.xMin,cr.xMax,fx,g.xLog);
+  const [nyMin,nyMax]=zoom(cr.yMin,cr.yMax,1-fy,g.yLog);  // y min is at bottom
+  view={xMin:nxMin,xMax:nxMax,yMin:g.yLog?Math.max(nyMin,1e-300):Math.max(nyMin,0),yMax:nyMax};
+  draw();
+}, {passive:false});
+cv.addEventListener('mousedown', e=>{
+  if((e.button!==0 && e.button!==1) || !geom) return;  // left OR middle button drags to pan
+  e.preventDefault();
+  const cr=curRange();
+  panStart={...cr, mx:e.clientX, my:e.clientY, pw:geom.pw, ph:geom.ph, xLog:geom.xLog, yLog:geom.yLog};
+  panning=true; cv.style.cursor='grabbing';
+});
+window.addEventListener('mousemove', e=>{
+  if(!panning || !panStart) return;
+  const s=panStart, fracx=(e.clientX-s.mx)/s.pw, fracy=(e.clientY-s.my)/s.ph;
+  const panX=(mn,mx)=>{ if(s.xLog){ const a=Math.log10(mn),b=Math.log10(mx),sp=b-a; return [10**(a-fracx*sp),10**(b-fracx*sp)]; } const sp=mx-mn; return [mn-fracx*sp,mx-fracx*sp]; };
+  const panY=(mn,mx)=>{ if(s.yLog){ const a=Math.log10(mn),b=Math.log10(mx),sp=b-a; return [10**(a+fracy*sp),10**(b+fracy*sp)]; } const sp=mx-mn; return [mn+fracy*sp,mx+fracy*sp]; };
+  const [xMin,xMax]=panX(s.xMin,s.xMax), [yMin,yMax]=panY(s.yMin,s.yMax);
+  view={xMin,xMax,yMin,yMax};
+  draw();
+});
+window.addEventListener('mouseup', e=>{ panning=false; panStart=null; cv.style.cursor='grab'; });
+cv.addEventListener('auxclick', e=>{ if(e.button===1) e.preventDefault(); });
+cv.addEventListener('dblclick', e=>{ view=null; draw(); });
+
+draw();
+</script>
+</body>
+</html>
