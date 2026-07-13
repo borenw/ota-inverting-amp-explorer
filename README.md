@@ -46,7 +46,31 @@ Three regimes of $g$ define the three color-coded curves in the tool — disting
 
 As $g$ drops below $1/R_z$, the null $R_f=1/g$ moves out to a **positive** $R_{sw}=\tfrac1g-R_z$, so the dip migrates into the visible range. At exactly $g=1/R_z$ the null sits at $R_{sw}=0$; for $g\to\infty$ there is no null.
 
-## 3. Key insight — the zero migrates LHP → ∞ → RHP
+## 3. Prior art — what standard explanations miss
+
+The seesaw analogy, the input resistance $Z_{in}=R_{fb}/(A+1)$, and the LHP → ∞ → RHP zero all
+appear in the literature — but always **separately**. A correct input-resistance analysis is
+**impossible without a finite gain $A$**: the idealized ($A\to\infty$) sources can only assert a
+perfect virtual ground, never derive the $R_{fb}/(A+1)$ node impedance.
+
+<p align="center">
+  <img src="Ch.%20Miller%20Compensation%20Rin.png" alt="Hand sketch: inverting amp as a seesaw, Miller split of the feedback resistor, and Zin = Rfb/(A+1)" width="420">
+</p>
+
+> Bo's derivation: inverting amp → **seesaw** (virtual-ground fulcrum) → **Miller split** of $R_{fb}$
+> into $R_{fb}/(A+1)$ at the input node and $R_{fb}\cdot A/(A+1)$ at the output → $Z_{in}=R_{fb}/(A+1)$.
+
+| # | Source | What it covers well | What's missing |
+|---|---|---|---|
+| 1 | [All About Circuits — Seesaw analogy](https://www.allaboutcircuits.com/textbook/semiconductors/chpt-8/an-analogy-for-divided-feedback/) | The lever/fulcrum intuition: virtual ground = pivot, gain = arm ratio, input down → output up. | **Finite gain $A$** — assumes an ideal ($A\to\infty$) op-amp. So **no input-resistance analysis**, which is impossible without finite $A$. Purely mechanical: no transfer function, no Miller math. |
+| 2 | [EDN — Miller's theorem](https://www.edn.com/the-miller-effect-part-1-basic-millers-theorem/) | Rigorous split with explicit finite $A$: $Z/(1+A)$ at the input, $Z\cdot A/(A+1)$ at the output. | The **seesaw / lever intuition**. Uses a generic gain block, **not the OTA / transconductance** ($g$ in A/V) framing. Never links to the transmission-null / RHP-zero migration. |
+| 3 | [Electronics Tutorials — Virtual earth](https://www.electronics-tutorials.ws/opamp/opamp_2.html) | The virtual-ground concept and closed-loop gain $-R_f/R_{in}$. | Assumes $A\to\infty$, so it just states $Z_{in}\approx R_{in}$ and **never derives $R_{fb}/(A+1)$** — the quantity explaining *why* it's a virtual ground. No seesaw, no Miller split. |
+| 4 | [All About Circuits — Miller compensation](https://www.allaboutcircuits.com/technical-articles/miller-frequency-compensation/) | Capacitance multiplication $C\cdot(1+A)$ and pole splitting for two-stage stability. | Frames it **only as a capacitor** for frequency comp; doesn't unify with the DC resistor $R_{fb}/(A+1)$ picture. No seesaw. Doesn't show the **transconductance-fed zero moving LHP → ∞ → RHP**. |
+| ★ | **[Bo's curriculum](https://github.com/borenw)** | **Unifies all four:** finite gain $A$ throughout · seesaw intuition *and* the rigorous $Z_{in}=R_{fb}/(A+1)$ derivation · the OTA transconductance ($g$, A/V) model · and the interactive LHP → ∞ → RHP zero migration in this tool. | — |
+
+📚 More derivations and interactive tools: **[Bo's curriculum on GitHub](https://github.com/borenw)**.
+
+## 4. Key insight — the zero migrates LHP → ∞ → RHP
 
 This is what the front sketch captures. Comparing $1/g_m$ against the tapped feedback resistance sets the sign of the feedback zero:
 

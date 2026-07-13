@@ -45,7 +45,7 @@ window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [[
 <div class="banner">
   <h1>OTA Inverting Amp (transconductance g) — Vo/Vi versus 1/R<sub>sw</sub></h1>
   <div class="sub">g = transconductance (A/V). Sweep 1/R<sub>sw</sub>, 1/R<sub>i</sub>, or g. 3 curves: g→∞, g=1/Rz, g&lt;1/Rz · dB · wide x-range · zoom/pan &nbsp;•&nbsp; Rev 11 &nbsp;•&nbsp; 🏛️ Circuit Architect</div>
-  <div class="sub" style="margin-top:6px;">📁 <a href="https://github.com/borenw/ota-inverting-amp-explorer" style="color:inherit;text-decoration:underline;">Browse the file repository on GitHub</a></div>
+  <div class="sub" style="margin-top:6px;">📁 <a href="https://github.com/borenw/ota-inverting-amp-explorer" style="color:inherit;text-decoration:underline;">Browse the file repository on GitHub</a> &nbsp;•&nbsp; 📚 <a href="https://github.com/borenw" style="color:inherit;text-decoration:underline;">Bo's curriculum</a></div>
 </div>
 
 <figure style="margin:22px auto;max-width:900px;text-align:center;padding:0 16px;">
@@ -65,6 +65,7 @@ window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [[
         <ul><li><a href="#plot">3a. R<sub>z</sub> slider (R<sub>i</sub> = 100·R<sub>z</sub> locked)</a></li></ul>
       </li>
       <li><a href="#insight">4. Key insight (transmission null at g·Rf = 1)</a></li>
+      <li><a href="#prior-art">5. Prior art — what standard explanations miss</a></li>
     </ul>
   </div>
 
@@ -182,6 +183,62 @@ window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [[
      <b>transmission null at g = 1/R<sub>f</sub></b> (red marker), then climbs and approaches the ideal flat line
      <b>R<sub>f</sub>/R<sub>i</sub></b> (the g→∞ limit) from below. The grey marker shows the reference g = 1/R<sub>z</sub>;
      when R<sub>sw</sub> = 0 the null and that marker coincide (R<sub>f</sub> = R<sub>z</sub>).</p>
+
+  <h2 class="sec" id="prior-art">5. Prior Art — What Standard Explanations Miss</h2>
+  <p>The seesaw analogy, the input resistance <b>Z<sub>in</sub> = R<sub>fb</sub>/(A+1)</b>, and the LHP → ∞ → RHP zero
+     all appear in the literature — but always <b>separately</b>. Each source below explains one piece and drops the others.
+     A correct input-resistance analysis is <b>impossible without a finite gain A</b>: the idealized (A→∞) sources
+     can only assert a perfect virtual ground, never derive the R<sub>fb</sub>/(A+1) node impedance this note works out.</p>
+
+  <figure style="margin:22px auto;max-width:620px;text-align:center;">
+    <img src="Ch.%20Miller%20Compensation%20Rin.png" alt="Hand sketch: inverting amp as a seesaw, Miller split of the feedback resistor, and Zin = Rfb/(A+1)"
+         style="width:100%;height:auto;border:1px solid #d0d7de;border-radius:8px;">
+    <figcaption style="font-size:13px;color:#57606a;margin-top:8px;">Bo's derivation: inverting amp → seesaw (virtual-ground fulcrum) → Miller split of R<sub>fb</sub> into R<sub>fb</sub>/(A+1) at the input node and R<sub>fb</sub>·A/(A+1) at the output, giving <b>Z<sub>in</sub> = R<sub>fb</sub>/(A+1)</b>.</figcaption>
+  </figure>
+
+  <table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px;margin:18px 0;">
+    <thead>
+      <tr style="background:#f4f5f7;">
+        <th style="border:1px solid #d0d7de;padding:8px 10px;text-align:left;">#</th>
+        <th style="border:1px solid #d0d7de;padding:8px 10px;text-align:left;">Source</th>
+        <th style="border:1px solid #d0d7de;padding:8px 10px;text-align:left;">What it covers well</th>
+        <th style="border:1px solid #d0d7de;padding:8px 10px;text-align:left;">What's missing</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">1</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;"><a href="https://www.allaboutcircuits.com/textbook/semiconductors/chpt-8/an-analogy-for-divided-feedback/">All About Circuits — Seesaw analogy</a></td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">The lever/fulcrum intuition: virtual ground = pivot, gain = arm ratio, input down → output up.</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;"><b>Finite gain A</b> — assumes an ideal (A→∞) op-amp. Therefore <b>no input-resistance analysis</b>, which is impossible without a finite A. Purely mechanical: no transfer function, no Miller math.</td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">2</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;"><a href="https://www.edn.com/the-miller-effect-part-1-basic-millers-theorem/">EDN — Miller's theorem</a></td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">Rigorous split with explicit finite A: Z/(1+A) at the input, Z·A/(A+1) at the output.</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">The <b>seesaw / lever intuition</b>. Uses a generic gain block, <b>not the OTA / transconductance</b> (g in A/V) framing. Never links to the transmission-null / RHP-zero migration.</td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">3</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;"><a href="https://www.electronics-tutorials.ws/opamp/opamp_2.html">Electronics Tutorials — Virtual earth</a></td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">The virtual-ground concept and closed-loop gain −R<sub>f</sub>/R<sub>in</sub>.</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">Assumes A→∞, so it just states Z<sub>in</sub> ≈ R<sub>in</sub> and <b>never derives the node impedance R<sub>fb</sub>/(A+1)</b> — the quantity that explains <i>why</i> it's a virtual ground. No seesaw, no Miller split.</td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">4</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;"><a href="https://www.allaboutcircuits.com/technical-articles/miller-frequency-compensation/">All About Circuits — Miller compensation</a></td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">Capacitance multiplication C·(1+A) and pole splitting for two-stage stability.</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">Frames it <b>only as a capacitor</b> for frequency comp; doesn't unify with the DC resistor R<sub>fb</sub>/(A+1) picture. No seesaw. Doesn't show the <b>transconductance-fed zero moving LHP → ∞ → RHP</b>.</td>
+      </tr>
+      <tr style="background:#e6f4ea;">
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;">★</td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;"><b><a href="https://github.com/borenw">Bo's curriculum</a></b></td>
+        <td style="border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;" colspan="2"><b>Unifies all four:</b> finite gain A throughout · seesaw intuition <i>and</i> the rigorous Z<sub>in</sub> = R<sub>fb</sub>/(A+1) derivation · the OTA transconductance (g, A/V) model · and the interactive LHP → ∞ → RHP zero migration in this very tool.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="note">📚 More derivations and interactive tools: <a href="https://github.com/borenw"><b>Bo's curriculum on GitHub</b></a>.</p>
 
 </div>
 
